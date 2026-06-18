@@ -26,12 +26,14 @@ specific choice the spec left open, or deviated with reason.
   small metadata (6.07:1 on bg, 5.52:1 on panel). See palette check in the build log.
 
 ## Deviations / pending owner inputs
-- **Hero photo not yet supplied.** Higgsfield generation was blocked (free plan,
-  0 credits / `not_enough_credits`). The hero renders fully without it: a CSS scrim
-  + solid `--bg` hold contrast, and the typed sheet sits on a semi-opaque panel.
-  When a photo exists, drop `public/hero.avif` + `public/hero.webp`; the hero `bg`
-  already references them via `image-set()`. To convert to a responsive `<picture>`
-  per §4, see the comment in `src/components/Hero.astro`.
+- **Hero photo: in place.** Owner-supplied night-desk flat-lay
+  (`assets/hero-source.png`, kept out of `public/` so the 1.8 MB source isn't
+  deployed) optimized to `public/hero.avif` (12 KB) + `public/hero.webp` (27 KB)
+  via `sharp` (resize ≤1920w). The hero `bg` references them through `image-set()`
+  with a CSS scrim + solid `--bg` fallback, so the typed sheet stays legible if the
+  photo fails. Re-run the conversion if the source changes (see the sharp call used).
+  Note: Higgsfield's CLI can't spend the web-app's free gens (CLI credit balance is
+  separate and was 0), so the image was generated in the web app and handed off.
 - **CSP-driven island delivery.** Astro inlines small hoisted `<script>` bodies into
   the HTML, which would need `'unsafe-inline'`. To keep `script-src 'self'`, the
   island is shipped as a static `public/scripts/walkthrough.js` referenced with
