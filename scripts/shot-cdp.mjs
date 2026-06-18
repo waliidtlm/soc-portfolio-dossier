@@ -18,9 +18,11 @@ ws.addEventListener("message", (ev) => {
 await new Promise((r) => ws.addEventListener("open", r));
 await send("Page.enable");
 if (process.env.NOJS === "1") await send("Emulation.setScriptExecutionDisabled", { value: true });
+if (process.env.RM === "1")
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
 await send("Emulation.setDeviceMetricsOverride", { width: w, height: 900, deviceScaleFactor: 1, mobile: w < 700 });
 await send("Page.navigate", { url });
-await new Promise((r) => setTimeout(r, 1600));
+await new Promise((r) => setTimeout(r, parseInt(process.env.DELAY || "1600", 10)));
 const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, fromSurface: true });
 writeFileSync(out, Buffer.from(data, "base64"));
 console.log("wrote", out, w + "px");
