@@ -1,0 +1,77 @@
+/*
+  Design tokens — Field dossier / case file, Observatory "night-watch" palette.
+  Spec §5.2 / §5.3. Everything in the site derives from this file.
+  Do not re-explore the direction here; it is locked.
+*/
+
+:root {
+  /* ---- Palette (§5.2, exact hex) ------------------------------------ */
+  --bg: #0c1124;          /* page background — deep indigo midnight-navy */
+  --panel: #161b30;       /* raised surface: cards, exhibit blocks, hero sheet */
+  --text: #dde3ee;        /* primary text — pale starlight off-white */
+  --text-faded: #8a93a6;  /* metadata, captions, field labels (steel) */
+  --rule: #33425e;        /* hairline dividers, form rules, faint grid */
+  --stamp: #e8b765;       /* WARM GOLD — the single accent (stamps, critical, primary CTA) */
+  --info: #7fa6cc;        /* cool steel-blue: links, informational severity */
+  --redact: #05070d;      /* near-black redaction bars (darker than --bg) */
+
+  /* A slightly lifted panel for nested exhibit blocks */
+  --panel-2: #1d2440;
+  /* Focus ring — derived from the cool info accent for visibility on dark */
+  --focus: #9cc2e8;
+
+  /* ---- Severity mapping (§5.4 chips) -------------------------------- */
+  --sev-critical: var(--stamp);   /* warm gold, rationed */
+  --sev-high: #d98a5b;            /* warm amber-rust, below gold */
+  --sev-medium: #c9b27a;          /* muted brass */
+  --sev-low: var(--info);         /* cool steel-blue */
+  --sev-informational: var(--text-faded);
+
+  /* ---- Typography (§5.3) ------------------------------------------- */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-body: "Public Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+
+  /* Type scale (rem), committed: 0.75 · 0.875 · 1 · 1.125 · 1.5 · 2 · 3 */
+  --fs-2xs: 0.75rem;
+  --fs-xs: 0.875rem;
+  --fs-sm: 1rem;
+  --fs-base: 1.125rem;  /* body */
+  --fs-lg: 1.5rem;
+  --fs-xl: 2rem;
+  --fs-2xl: 3rem;
+
+  --lh-body: 1.6;
+  --lh-tight: 1.25;
+
+  --tracking-label: 0.04em;  /* UPPERCASE labels/eyebrows */
+
+  --fw-body: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* ---- Spacing scale ----------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Page rhythm */
+  --measure: 68ch;          /* readable prose width */
+  --container: 76rem;       /* max content width */
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+
+  /* ---- Borders / radius (§5.6: near-zero radius — documents are square) */
+  --radius: 2px;
+  --border-hair: 1px solid var(--rule);
+
+  /* ---- Motion (§5.5: diegetic, minimal) ---------------------------- */
+  --motion-stamp: 420ms;
+  --motion-flip: 180ms;
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-flip: cubic-bezier(0.4, 0, 0.2, 1);
+}

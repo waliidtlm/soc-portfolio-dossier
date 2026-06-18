@@ -1,0 +1,91 @@
+---
+// §3.0 — sticky minimal nav with anchor links. No JS.
+const links = [
+  { href: "#work", label: "Work" },
+  { href: "#skills", label: "Skills" },
+  { href: "#writing", label: "Writing" },
+  { href: "#about", label: "About" },
+  { href: "#contact", label: "Contact" },
+];
+---
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav__inner container">
+    <a class="nav__mark" href="#top" aria-label="Top of page">
+      <span aria-hidden="true">▮</span> DOSSIER
+    </a>
+    <ul class="nav__list">
+      {links.map((l) => (
+        <li><a href={l.href}>{l.label}</a></li>
+      ))}
+      <li>
+        <a class="nav__resume" href="/resume.pdf">Résumé</a>
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(6px);
+    border-bottom: var(--border-hair);
+  }
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 3.25rem;
+  }
+  .nav__mark {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nav__mark span {
+    color: var(--stamp);
+  }
+  .nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2) var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .nav__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-faded);
+    text-decoration: none;
+  }
+  .nav__list a:hover {
+    color: var(--text);
+  }
+  .nav__resume {
+    border: 1px solid var(--stamp);
+    border-radius: var(--radius);
+    padding: 0 0.625rem !important;
+    color: var(--stamp) !important;
+  }
+  .nav__resume:hover {
+    background: rgba(232, 183, 101, 0.08);
+  }
+</style>

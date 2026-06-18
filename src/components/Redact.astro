@@ -1,0 +1,20 @@
+---
+/*
+  §5.4 signature — redaction reveal. Built on native <details>/<summary> so the
+  value is ALWAYS reachable with JS disabled (mandatory no-JS fallback).
+  Keyboard-operable for free: <summary> is focusable and toggles on Enter/Space.
+*/
+interface Props {
+  value: string;
+  /** Accessible label describing what is being declassified. */
+  label?: string;
+}
+const { value, label = "redacted value" } = Astro.props;
+---
+
+<details class="redact">
+  <summary aria-label={`Declassify ${label}`}>
+    <span class="redact__bar"><span aria-hidden="true">▮</span> Redacted</span>
+  </summary>
+  <code class="redact__value">{value}</code>
+</details>

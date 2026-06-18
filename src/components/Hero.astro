@@ -1,0 +1,191 @@
+---
+// §4 hero — typed personnel/intake sheet over a dark night photo. No video, no
+// parallax, no scroll animation. One diegetic moment: the stamp presses once.
+import { site } from "../data/site";
+---
+
+<header id="top" class="hero">
+  <!-- Background: dark night photo slots in via image-set (owner drops
+       /hero.avif + /hero.webp). The CSS scrim + solid color hold contrast and
+       render fully even if the photo is absent or fails. -->
+  <div class="hero__bg" aria-hidden="true"></div>
+
+  <div class="container hero__inner">
+    <article class="sheet" aria-label="Personnel file">
+      <div class="sheet__top">
+        <p class="sheet__ref">
+          <span class="sheet__kicker">Personnel File</span>
+          <span class="sheet__case">· REF {site.caseRef}</span>
+        </p>
+        <span class="stamp sheet__stamp" role="img" aria-label="Cleared for review, classification unrestricted">
+          <span class="stamp__title">Cleared for Review</span>
+          <span class="stamp__sub">Classification · Unrestricted</span>
+        </span>
+      </div>
+
+      <hr class="rule sheet__rule" />
+
+      <dl class="sheet__fields">
+        <div class="field">
+          <dt class="field__label">Name</dt>
+          <dd class="field__value">
+            <!-- LCP element: paints immediately, independent of the photo -->
+            <h1 class="hero__name">{site.name}</h1>
+          </dd>
+        </div>
+        <div class="field">
+          <dt class="field__label">Role sought</dt>
+          <dd class="field__value">{site.roleSought}</dd>
+        </div>
+        <div class="field field--summary">
+          <dt class="field__label">Summary</dt>
+          <dd class="field__value">{site.summary}</dd>
+        </div>
+        <div class="field field--exhibits">
+          <dt class="field__label">Exhibits</dt>
+          <dd class="field__value field__exhibits">
+            <a class="btn btn--primary" href="#work">View work</a>
+            <a class="btn" href={site.links.github} rel="me noopener">GitHub</a>
+            <a class="btn" href={site.links.resume}>Résumé</a>
+          </dd>
+        </div>
+      </dl>
+    </article>
+  </div>
+</header>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(var(--space-7), 12vh, var(--space-9));
+    overflow: clip;
+  }
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    /* Dark indigo scrim over the (optional) night photo. Scrim first so it sits
+       on top of the image; solid --bg is the ultimate fallback. */
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(12, 17, 36, 0.72) 0%,
+        rgba(12, 17, 36, 0.86) 55%,
+        rgba(12, 17, 36, 0.96) 100%
+      ),
+      radial-gradient(
+        60% 50% at 18% 88%,
+        rgba(232, 183, 101, 0.1) 0%,
+        transparent 70%
+      ),
+      image-set(url("/hero.avif") type("image/avif"), url("/hero.webp") type("image/webp"));
+    background-size: cover, cover, cover;
+    background-position: center, center, center;
+  }
+
+  .hero__inner {
+    display: flex;
+    justify-content: center;
+  }
+
+  .sheet {
+    width: min(48rem, 100%);
+    background: color-mix(in srgb, var(--panel) 92%, transparent);
+    border: var(--border-hair);
+    border-radius: var(--radius);
+    padding: clamp(var(--space-5), 4vw, var(--space-7));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02), 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  .sheet__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .sheet__ref {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+  .sheet__kicker {
+    display: block;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .sheet__case {
+    color: var(--text-faded);
+    letter-spacing: var(--tracking-label);
+  }
+
+  .sheet__stamp {
+    flex-shrink: 0;
+    transform-origin: 70% 30%;
+    animation: stamp-press var(--motion-stamp) var(--ease-press) both;
+  }
+  @keyframes stamp-press {
+    0% {
+      opacity: 0;
+      transform: rotate(-4deg) scale(1.6);
+    }
+    60% {
+      opacity: 1;
+      transform: rotate(-4deg) scale(0.94);
+    }
+    100% {
+      opacity: 1;
+      transform: rotate(-4deg) scale(1);
+    }
+  }
+
+  .sheet__rule {
+    margin-block: var(--space-5);
+  }
+
+  .sheet__fields {
+    margin: 0;
+  }
+
+  .hero__name {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  .field--summary .field__value {
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
+    max-width: var(--measure);
+  }
+
+  .field__exhibits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  /* On narrow screens, stack labels above values for readability */
+  @media (max-width: 540px) {
+    .sheet__top {
+      flex-direction: column;
+    }
+    .field {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .field__label::after {
+      display: none;
+    }
+    .hero__name {
+      font-size: var(--fs-lg);
+    }
+  }
+</style>

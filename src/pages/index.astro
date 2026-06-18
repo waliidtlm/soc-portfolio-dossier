@@ -1,0 +1,337 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import CaseCard from "../components/CaseCard.astro";
+import Footer from "../components/Footer.astro";
+import { site } from "../data/site";
+import { skills } from "../data/skills";
+import { projects } from "../data/projects";
+import { writing } from "../data/writing";
+import { certifications, education } from "../data/credentials";
+
+// §3.2 — strongest case first. Auto-format case numbers like CASE-2026-0142.
+const sevRank = { critical: 5, high: 4, medium: 3, low: 2, informational: 1 } as const;
+const cases = (await getCollection("work", ({ data }) => !data.draft)).sort(
+  (a, b) =>
+    sevRank[b.data.severity] - sevRank[a.data.severity] ||
+    b.data.date.getTime() - a.data.date.getTime()
+);
+const caseNumber = (date: Date, i: number) =>
+  `CASE-${date.getFullYear()}-${String((i + 1) * 71).padStart(4, "0")}`;
+---
+
+<Base title={`${site.name} — ${site.roleSought}`} path="/">
+  <Nav />
+  <main id="main">
+    <Hero />
+
+    <!-- 2. Selected case studies -->
+    <section id="work" class="section" aria-labelledby="work-h">
+      <div class="container">
+        <p class="eyebrow" id="work-h">Selected case files</p>
+        <ul class="cards">
+          {cases.map((c, i) => (
+            <li>
+              <CaseCard
+                title={c.data.title}
+                slug={c.slug}
+                summary={c.data.summary}
+                severity={c.data.severity}
+                caseNumber={caseNumber(c.data.date, i)}
+                date={c.data.date}
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. Skills -->
+    <section id="skills" class="section" aria-labelledby="skills-h">
+      <div class="container">
+        <p class="eyebrow" id="skills-h">Skills · tools in use</p>
+        <div class="skills">
+          {Object.entries(skills).map(([group, items]) => (
+            <div class="skills__group">
+              <h2 class="skills__label">{group}</h2>
+              <ul class="skills__list">
+                {items.map((s) => <li>{s}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <p class="eyebrow eyebrow--sub">Tooling · scripts</p>
+        <ul class="projects">
+          {projects.map((p) => (
+            <li class="project">
+              <div class="project__head">
+                <a class="project__name" href={p.repo} rel="noopener">{p.name}</a>
+                <span class="project__stack">{p.stack.join(" · ")}</span>
+              </div>
+              <p class="project__blurb">{p.blurb}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Writing / notes -->
+    <section id="writing" class="section" aria-labelledby="writing-h">
+      <div class="container">
+        <p class="eyebrow" id="writing-h">Writing · notes</p>
+        <ul class="writing">
+          {writing.map((w) => (
+            <li class="writing__row">
+              <a class="writing__title" href={w.href}>{w.title}</a>
+              <span class="writing__leader" aria-hidden="true"></span>
+              <time class="writing__date" datetime={w.date}>{w.date}</time>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. Certifications & education -->
+    <section id="certs" class="section" aria-labelledby="certs-h">
+      <div class="container">
+        <p class="eyebrow" id="certs-h">Certifications · education</p>
+        <div class="creds">
+          <div>
+            <h2 class="creds__label">Certifications</h2>
+            <ul class="creds__list">
+              {certifications.map((c) => (
+                <li class="cred">
+                  <span class="cred__name">{c.name}</span>
+                  <span class="cred__meta">{c.issuer} · {c.year}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 class="creds__label">Education</h2>
+            <ul class="creds__list">
+              {education.map((e) => (
+                <li class="cred">
+                  <span class="cred__name">{e.credential}</span>
+                  <span class="cred__meta">{e.institution} · {e.year}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. About (the only place persona leads) -->
+    <section id="about" class="section" aria-labelledby="about-h">
+      <div class="container">
+        <p class="eyebrow" id="about-h">About</p>
+        <div class="prose about">
+          <p>
+            I work the full loop — triage, investigation, containment, and the
+            after-action that stops the same thing recurring. I care most about the
+            unglamorous parts: change discipline upstream of an alert, and honest
+            write-ups downstream of one.
+          </p>
+          <p>
+            Most of the evidence above is lab-built on a real control plane, and
+            labeled as such. I'd rather show the seams — including what I'd do
+            differently — than present a tidy fiction. Outside work: reading,
+            running, and automating small annoyances until they stop being annoying.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Contact -->
+    <section id="contact" class="section" aria-labelledby="contact-h">
+      <div class="container">
+        <p class="eyebrow" id="contact-h">Contact</p>
+        <div class="prose">
+          <p>
+            Best reached by email. Links to GitHub, LinkedIn, and the résumé are in
+            the footer below.
+          </p>
+          <p class="contact__cta">
+            <a class="btn btn--primary" href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-6);
+  }
+  .skills__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--stamp);
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-3);
+    border-bottom: var(--border-hair);
+  }
+  .skills__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text);
+  }
+
+  .eyebrow--sub {
+    margin-top: var(--space-7);
+  }
+  .projects {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+  .project {
+    border-top: var(--border-hair);
+    padding-top: var(--space-3);
+  }
+  .project__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+  .project__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .project__name:hover {
+    color: var(--info);
+    text-decoration: underline;
+  }
+  .project__stack {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-faded);
+  }
+  .project__blurb {
+    font-size: var(--fs-xs);
+    color: var(--text);
+    margin-top: var(--space-1);
+    max-width: var(--measure);
+  }
+
+  .writing {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .writing__row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+  .writing__title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm);
+    color: var(--info);
+    text-decoration: none;
+  }
+  .writing__title:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .writing__leader {
+    border-bottom: 1px dotted var(--rule);
+    transform: translateY(-0.25em);
+  }
+  .writing__date {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-faded);
+  }
+
+  .creds {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-6);
+  }
+  .creds__label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--stamp);
+    margin-bottom: var(--space-4);
+  }
+  .creds__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .cred {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-top: var(--border-hair);
+    padding-top: var(--space-3);
+  }
+  .cred__name {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text);
+  }
+  .cred__meta {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-faded);
+  }
+
+  .about p {
+    color: var(--text);
+  }
+  .contact__cta {
+    margin-top: var(--space-4);
+  }
+
+  @media (max-width: 540px) {
+    .writing__row {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+    .writing__leader {
+      display: none;
+    }
+  }
+</style>

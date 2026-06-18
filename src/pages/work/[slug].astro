@@ -1,0 +1,406 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Nav from "../../components/Nav.astro";
+import Footer from "../../components/Footer.astro";
+import Redact from "../../components/Redact.astro";
+import { site } from "../../data/site";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("work", ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<"work">;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await entry.render();
+const dateStr = d.date.toISOString().slice(0, 10);
+
+// Form-style eyebrow labels for the four stages (§7)
+const stages = [
+  { id: "detection", label: "Intake", heading: "Detection" },
+  { id: "investigation", label: "Analysis", heading: "Investigation" },
+  { id: "containment", label: "Disposition", heading: "Containment" },
+  { id: "lessons", label: "After-action", heading: "Lessons learned" },
+] as const;
+---
+
+<Base
+  title={`${d.title} — ${site.name}`}
+  description={d.summary}
+  path={`/work/${entry.slug}`}
+>
+  <Nav />
+  <main id="main">
+    <article class="container case-file">
+      <!-- Incident report header block (§5.4) -->
+      <header class="report-head">
+        <a class="report-head__back" href="/#work">← All case files</a>
+        <div class="report-head__top">
+          <p class="report-head__case">{`CASE-${d.date.getFullYear()}-${String(
+            entry.id.length * 13
+          ).padStart(4, "0")}`}</p>
+          <span class={`sev sev--${d.severity}`}>{d.severity}</span>
+        </div>
+        <h1 class="report-head__title">{d.title}</h1>
+        <dl class="report-head__meta">
+          <div class="field"><dt class="field__label">Date</dt><dd class="field__value">{dateStr}</dd></div>
+          <div class="field"><dt class="field__label">Role</dt><dd class="field__value">{d.role}</dd></div>
+          <div class="field"><dt class="field__label">Status</dt><dd class="field__value">Closed · Reviewed</dd></div>
+          {d.impact && (
+            <div class="field"><dt class="field__label">Impact</dt><dd class="field__value">{d.impact}</dd></div>
+          )}
+          <div class="field field--wide"><dt class="field__label">Environment</dt><dd class="field__value">{d.environment}</dd></div>
+        </dl>
+        <ul class="tags">
+          {d.tags.map((t) => <li class="tag">{t}</li>)}
+        </ul>
+      </header>
+
+      <!-- The one island. No-JS: all four panels render stacked and readable.
+           JS upgrades to a folder-tab view with a fast flip (§7). -->
+      <section class="walkthrough" data-walkthrough aria-label="Case file walkthrough">
+        <div class="wt__tabs" role="tablist" aria-label="Case file sections">
+          {stages.map((s, i) => (
+            <a
+              class="wt__tab"
+              role="tab"
+              id={`tab-${s.id}`}
+              href={`#stage-${s.id}`}
+              aria-controls={`stage-${s.id}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              data-tab={s.id}
+            >
+              <span class="wt__tab-label">{s.label}</span>
+              <span class="wt__tab-heading">{s.heading}</span>
+            </a>
+          ))}
+        </div>
+
+        <!-- Detection -->
+        <section class="wt__panel" id="stage-detection" role="tabpanel" aria-labelledby="tab-detection" tabindex="-1">
+          <p class="eyebrow">Intake · Detection</p>
+          <h2 class="wt__h">How it surfaced</h2>
+          <div class="exhibit">
+            <div class="exhibit__head"><span>Alert</span><span>{d.detection.source}</span></div>
+            <pre><code>{d.detection.alert}</code></pre>
+          </div>
+        </section>
+
+        <!-- Investigation -->
+        <section class="wt__panel" id="stage-investigation" role="tabpanel" aria-labelledby="tab-investigation" tabindex="-1">
+          <p class="eyebrow">Analysis · Investigation</p>
+          <h2 class="wt__h">What the evidence showed</h2>
+          <p class="prose">{d.investigation.narrative}</p>
+
+          {d.investigation.queries.length > 0 && (
+            <div class="exhibits">
+              <p class="eyebrow eyebrow--mini">Queries (exhibits)</p>
+              {d.investigation.queries.map((q, i) => (
+                <div class="exhibit">
+                  <div class="exhibit__head">
+                    <span>Query {i + 1}</span>
+                    <button class="copy" type="button" data-copy aria-label={`Copy query ${i + 1}`}>Copy</button>
+                  </div>
+                  <pre><code>{q}</code></pre>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {d.investigation.iocs.length > 0 && (
+            <div class="iocs">
+              <p class="eyebrow eyebrow--mini">Indicators (declassify to reveal)</p>
+              <ul class="ioc-list">
+                {d.investigation.iocs.map((ioc) => (
+                  <li class="ioc"><Redact value={ioc} label="indicator" /></li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {d.investigation.tools.length > 0 && (
+            <p class="meta-line"><span class="meta-line__k">Tools</span> {d.investigation.tools.join(" · ")}</p>
+          )}
+        </section>
+
+        <!-- Containment -->
+        <section class="wt__panel" id="stage-containment" role="tabpanel" aria-labelledby="tab-containment" tabindex="-1">
+          <p class="eyebrow">Disposition · Containment</p>
+          <h2 class="wt__h">What was done</h2>
+          <p class="prose">{d.containment.narrative}</p>
+          <ul class="actions">
+            {d.containment.actions.map((a) => <li>{a}</li>)}
+          </ul>
+        </section>
+
+        <!-- Lessons -->
+        <section class="wt__panel" id="stage-lessons" role="tabpanel" aria-labelledby="tab-lessons" tabindex="-1">
+          <p class="eyebrow">After-action · Lessons learned</p>
+          <h2 class="wt__h">What I'd keep and change</h2>
+          <ul class="lessons">
+            {d.lessons.map((l) => <li>{l}</li>)}
+          </ul>
+
+          {d.mitre.length > 0 && (
+            <div class="mitre">
+              <p class="eyebrow eyebrow--mini">MITRE ATT&CK</p>
+              <ul class="chips">
+                {d.mitre.map((m) => <li class="chip">{m}</li>)}
+              </ul>
+            </div>
+          )}
+
+          {d.artifacts.length > 0 && (
+            <div class="artifacts">
+              <p class="eyebrow eyebrow--mini">Artifacts</p>
+              <ul class="artifact-list">
+                {d.artifacts.map((a) => <li><a href={a.href}>{a.label}</a></li>)}
+              </ul>
+            </div>
+          )}
+
+          <div class="prose after-action"><Content /></div>
+        </section>
+      </section>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<!-- §7 island: external same-origin file, NOT bundled/inlined, so script-src 'self' holds. -->
+<script type="module" src="/scripts/walkthrough.js" is:inline></script>
+
+<style>
+  .case-file {
+    padding-block: var(--space-7);
+  }
+
+  .report-head__back {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-faded);
+    text-decoration: none;
+  }
+  .report-head__back:hover { color: var(--info); }
+
+  .report-head__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+  .report-head__case {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-label);
+    color: var(--text-faded);
+  }
+  .report-head__title {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    margin-top: var(--space-3);
+  }
+  .report-head__meta {
+    margin-top: var(--space-5);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    align-items: start;
+    gap: var(--space-4) var(--space-6);
+  }
+  /* Stacked label-over-value here; dotted leaders are reserved for full-width
+     rows (hero), where they read cleanly. Flex column keeps the value pinned
+     directly under its label regardless of neighbouring cell height. */
+  .report-head__meta .field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  .report-head__meta .field__label {
+    white-space: normal;
+  }
+  .report-head__meta .field__label::after {
+    display: none;
+  }
+  .field--wide { grid-column: 1 / -1; }
+
+  .tags {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--text-faded);
+    border: var(--border-hair);
+    border-radius: var(--radius);
+    padding: 2px 8px;
+  }
+
+  /* Walkthrough */
+  .walkthrough {
+    margin-top: var(--space-8);
+    border-top: var(--border-hair);
+    padding-top: var(--space-6);
+  }
+  .wt__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+  .wt__tab {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-2) var(--space-4);
+    min-height: 2.75rem;
+    background: var(--panel);
+    border: var(--border-hair);
+    border-bottom-width: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    text-decoration: none;
+    color: var(--text-faded);
+  }
+  .wt__tab[aria-selected="true"] {
+    color: var(--text);
+    border-bottom-color: var(--stamp);
+  }
+  .wt__tab-label {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-faded);
+  }
+  .wt__tab-heading {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .wt__panel + .wt__panel {
+    margin-top: var(--space-8);
+    border-top: var(--border-hair);
+    padding-top: var(--space-6);
+  }
+  .wt__h {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-lg);
+    margin-bottom: var(--space-4);
+  }
+
+  .eyebrow--mini {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+
+  .copy {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--info);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 2px 8px;
+    min-height: 1.75rem;
+    cursor: pointer;
+    display: none; /* shown only when JS enhances (no-op without clipboard) */
+  }
+  .copy:hover { border-color: var(--info); color: var(--text); }
+
+  .ioc-list, .actions, .lessons, .artifact-list {
+    padding-left: 1.1rem;
+    display: grid;
+    gap: var(--space-2);
+  }
+  .ioc-list { list-style: none; padding-left: 0; }
+  .actions li, .lessons li { line-height: var(--lh-body); }
+  .lessons li::marker { color: var(--stamp); }
+
+  .meta-line {
+    margin-top: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--text);
+  }
+  .meta-line__k {
+    color: var(--text-faded);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-label);
+    margin-right: 0.5ch;
+  }
+
+  .chips, .artifact-list {
+    list-style: none;
+    padding: 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    color: var(--info);
+    border: 1px solid var(--info);
+    border-radius: var(--radius);
+    padding: 2px 8px;
+  }
+  .artifact-list a {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+  }
+
+  .after-action {
+    margin-top: var(--space-6);
+    border-top: var(--border-hair);
+    padding-top: var(--space-5);
+  }
+  .after-action :global(h2) {
+    font-family: var(--font-mono);
+    font-size: var(--fs-base);
+    margin-bottom: var(--space-3);
+  }
+
+  /* Enhanced (JS on): only the active panel shows; fast flip on change */
+  .walkthrough.is-enhanced .wt__panel {
+    display: none;
+  }
+  .walkthrough.is-enhanced .wt__panel.is-active {
+    display: block;
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+    animation: flip var(--motion-flip) var(--ease-flip) both;
+  }
+  .walkthrough.is-enhanced .copy {
+    display: inline-flex;
+  }
+  @keyframes flip {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .walkthrough.is-enhanced .wt__panel.is-active { animation: none; }
+  }
+</style>

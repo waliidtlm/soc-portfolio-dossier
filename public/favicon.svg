@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Dossier">
+  <rect width="32" height="32" rx="2" fill="#0C1124"/>
+  <rect x="6" y="7" width="20" height="19" rx="1.5" fill="#161B30" stroke="#33425E"/>
+  <rect x="6" y="5" width="9" height="4" rx="1" fill="#161B30" stroke="#33425E"/>
+  <line x1="9" y1="13" x2="20" y2="13" stroke="#8A93A6" stroke-width="1.4"/>
+  <line x1="9" y1="17" x2="23" y2="17" stroke="#8A93A6" stroke-width="1.4"/>
+  <line x1="9" y1="21" x2="17" y2="21" stroke="#8A93A6" stroke-width="1.4"/>
+  <circle cx="22" cy="21" r="3" fill="none" stroke="#E8B765" stroke-width="1.6"/>
+</svg>

@@ -1,0 +1,66 @@
+name: Security headers check
+
+# §10 — curl the deployed URL and fail if any required response header is missing.
+# Set the repo/Action variable DEPLOY_URL to your live origin (e.g. https://example.com).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 7 * * 1" # weekly, Mondays 07:00 UTC
+  push:
+    branches: [main]
+
+jobs:
+  headers:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required security headers
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEPLOY_URL:-}" ]; then
+            echo "::error::Set the DEPLOY_URL repo variable to the live origin before this check can run."
+            exit 1
+          fi
+          echo "Checking headers on $DEPLOY_URL"
+          headers="$(curl -sSIL "$DEPLOY_URL" | tr -d '\r')"
+          echo "$headers"
+
+          required=(
+            "content-security-policy"
+            "strict-transport-security"
+            "x-content-type-options"
+            "x-frame-options"
+            "referrer-policy"
+            "permissions-policy"
+            "cross-origin-opener-resource:cross-origin-opener-policy"
+            "cross-origin-resource-policy"
+          )
+
+          fail=0
+          check() {
+            local name="$1"
+            if echo "$headers" | grep -iq "^${name}:"; then
+              echo "ok: ${name}"
+            else
+              echo "::error::missing header: ${name}"
+              fail=1
+            fi
+          }
+          check "content-security-policy"
+          check "strict-transport-security"
+          check "x-content-type-options"
+          check "x-frame-options"
+          check "referrer-policy"
+          check "permissions-policy"
+          check "cross-origin-opener-policy"
+          check "cross-origin-resource-policy"
+
+          # §10: also assert no 'unsafe-inline' crept into script-src.
+          if echo "$headers" | grep -i "content-security-policy:" | grep -iq "script-src[^;]*unsafe-inline"; then
+            echo "::error::script-src contains 'unsafe-inline'"
+            fail=1
+          fi
+
+          exit $fail

@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<Base title="404 — File not found" description="No case file at this reference.">
+  <Nav />
+  <main id="main">
+    <section class="container nf">
+      <span class="stamp nf__stamp" role="img" aria-label="No record">
+        <span class="stamp__title">No Record</span>
+        <span class="stamp__sub">Reference not found</span>
+      </span>
+      <p class="eyebrow">Error · 404</p>
+      <h1 class="nf__title">No case file at this reference.</h1>
+      <p class="prose nf__body">
+        The page you requested isn't in the archive. It may have been moved, or the
+        link is mistyped. Head back to the index and pick a case file from there.
+      </p>
+      <p class="nf__actions">
+        <a class="btn btn--primary" href="/">Return to index</a>
+        <a class="btn" href="/#work">Browse case files</a>
+      </p>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .nf {
+    padding-block: var(--space-9);
+    max-width: var(--measure);
+  }
+  .nf__stamp {
+    margin-bottom: var(--space-6);
+  }
+  .nf__title {
+    font-family: var(--font-mono);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-xl);
+    line-height: var(--lh-tight);
+    margin-bottom: var(--space-4);
+  }
+  .nf__body {
+    color: var(--text);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+</style>

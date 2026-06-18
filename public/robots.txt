@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Update host to the owner's real domain before deploy.
+Sitemap: https://example.com/sitemap-index.xml

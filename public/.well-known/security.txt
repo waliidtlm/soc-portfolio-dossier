@@ -1,0 +1,6 @@
+# RFC 9116 — security.txt
+# Replace contact + domain with the owner's real values before deploy.
+Contact: mailto:alex.morgan@example.com
+Expires: 2027-06-18T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://example.com/.well-known/security.txt
