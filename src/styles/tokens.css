@@ -72,6 +72,9 @@
   /* ---- Motion (§5.5: diegetic, minimal) ---------------------------- */
   --motion-stamp: 420ms;
   --motion-flip: 180ms;
+  --motion-hover: 220ms;
+  --motion-reveal: 480ms;
   --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-flip: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
 }

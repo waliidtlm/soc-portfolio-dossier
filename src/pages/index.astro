@@ -171,14 +171,56 @@ const caseNumber = (date: Date, i: number) =>
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: var(--space-5);
+  }
+  /* First card spans full width — featured prominence */
+  .cards > li:first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes card-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .cards > li {
+      opacity: 0;
+      animation: card-reveal var(--motion-reveal) var(--ease-spring) forwards;
+    }
+    .cards > li:nth-child(1) { animation-delay: 80ms; }
+    .cards > li:nth-child(2) { animation-delay: 160ms; }
+    .cards > li:nth-child(3) { animation-delay: 240ms; }
+    .cards > li:nth-child(4) { animation-delay: 320ms; }
+    .cards > li:nth-child(5) { animation-delay: 400ms; }
+  }
+
+  @media (max-width: 600px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .cards > li:first-child {
+      grid-column: auto;
+    }
   }
 
   .skills {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: var(--space-6);
+    gap: 0;
+  }
+  .skills__group {
+    display: grid;
+    grid-template-columns: 13rem 1fr;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-4);
+    border-top: var(--border-hair);
+    align-items: start;
   }
   .skills__label {
     font-family: var(--font-mono);
@@ -187,20 +229,25 @@ const caseNumber = (date: Date, i: number) =>
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
     color: var(--stamp);
-    padding-bottom: var(--space-2);
-    margin-bottom: var(--space-3);
-    border-bottom: var(--border-hair);
+    padding-top: var(--space-1);
   }
   .skills__list {
     list-style: none;
     padding: 0;
     margin: 0;
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
     color: var(--text);
+  }
+
+  @media (max-width: 600px) {
+    .skills__group {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
   }
 
   .eyebrow--sub {
@@ -332,6 +379,51 @@ const caseNumber = (date: Date, i: number) =>
     }
     .writing__leader {
       display: none;
+    }
+  }
+
+  /* ---- Scroll-driven stagger (progressive enhancement) ---- */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Skills groups — stagger as the section scrolls in */
+      .skills__group {
+        animation: fade-up linear both;
+        animation-timeline: view();
+      }
+      .skills__group:nth-child(1) { animation-range: entry 2%  entry 20%; }
+      .skills__group:nth-child(2) { animation-range: entry 7%  entry 25%; }
+      .skills__group:nth-child(3) { animation-range: entry 12% entry 30%; }
+      .skills__group:nth-child(4) { animation-range: entry 17% entry 35%; }
+      .skills__group:nth-child(5) { animation-range: entry 22% entry 40%; }
+      .skills__group:nth-child(6) { animation-range: entry 27% entry 45%; }
+
+      /* Tooling projects */
+      .project {
+        animation: fade-up linear both;
+        animation-timeline: view();
+      }
+      .project:nth-child(1) { animation-range: entry 0%  entry 22%; }
+      .project:nth-child(2) { animation-range: entry 8%  entry 30%; }
+      .project:nth-child(3) { animation-range: entry 16% entry 38%; }
+
+      /* Writing rows */
+      .writing__row {
+        animation: fade-up linear both;
+        animation-timeline: view();
+      }
+      .writing__row:nth-child(1) { animation-range: entry 0%  entry 22%; }
+      .writing__row:nth-child(2) { animation-range: entry 7%  entry 29%; }
+      .writing__row:nth-child(3) { animation-range: entry 14% entry 36%; }
+      .writing__row:nth-child(4) { animation-range: entry 21% entry 43%; }
+
+      /* Certifications and education entries */
+      .cred {
+        animation: fade-up linear both;
+        animation-timeline: view();
+      }
+      .cred:nth-child(1) { animation-range: entry 0%  entry 22%; }
+      .cred:nth-child(2) { animation-range: entry 8%  entry 30%; }
+      .cred:nth-child(3) { animation-range: entry 16% entry 38%; }
     }
   }
 </style>

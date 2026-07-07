@@ -51,6 +51,11 @@ import { site } from "../data/site";
         </div>
       </dl>
     </article>
+
+    <div class="hero__aside" aria-hidden="true">
+      <span class="hero__aside-coord">37°14′06″N · 115°48′40″W</span>
+      <span class="hero__aside-classify">Access Level · Unrestricted</span>
+    </div>
   </div>
 </header>
 
@@ -65,19 +70,18 @@ import { site } from "../data/site";
     position: absolute;
     inset: 0;
     z-index: -1;
-    /* Dark indigo scrim over the (optional) night photo. Scrim first so it sits
-       on top of the image; solid --bg is the ultimate fallback. */
     background-color: var(--bg);
+    /* Left side darker (sheet contrast), right side lets the photo breathe */
     background-image:
       linear-gradient(
-        180deg,
-        rgba(12, 17, 36, 0.72) 0%,
-        rgba(12, 17, 36, 0.86) 55%,
-        rgba(12, 17, 36, 0.96) 100%
+        100deg,
+        rgba(12, 17, 36, 0.94) 0%,
+        rgba(12, 17, 36, 0.78) 50%,
+        rgba(12, 17, 36, 0.60) 100%
       ),
       radial-gradient(
         60% 50% at 18% 88%,
-        rgba(232, 183, 101, 0.1) 0%,
+        rgba(232, 183, 101, 0.12) 0%,
         transparent 70%
       ),
       image-set(url("/hero.avif") type("image/avif"), url("/hero.webp") type("image/webp"));
@@ -86,17 +90,50 @@ import { site } from "../data/site";
   }
 
   .hero__inner {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: var(--space-9);
   }
 
   .sheet {
-    width: min(48rem, 100%);
+    width: 100%;
     background: color-mix(in srgb, var(--panel) 92%, transparent);
     border: var(--border-hair);
     border-radius: var(--radius);
     padding: clamp(var(--space-5), 4vw, var(--space-7));
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02), 0 24px 60px rgba(0, 0, 0, 0.45);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 1px 0 rgba(255, 255, 255, 0.02),
+      0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Decorative right column — vertical classification text, barely visible */
+  .hero__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-7);
+    opacity: 0.28;
+    user-select: none;
+    pointer-events: none;
+  }
+  .hero__aside-coord,
+  .hero__aside-classify {
+    font-family: var(--font-mono);
+    font-size: var(--fs-2xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    writing-mode: vertical-lr;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
+  .hero__aside-coord {
+    color: var(--text-faded);
+  }
+  .hero__aside-classify {
+    color: var(--stamp);
+    font-weight: var(--fw-semibold);
   }
 
   .sheet__top {
@@ -201,6 +238,17 @@ import { site } from "../data/site";
     color: var(--text);
     letter-spacing: 0.01em;
   }
+  /* Terminal cursor blinks once the name has settled into place */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__name::after {
+      content: "▌";
+      color: var(--stamp);
+      margin-left: 0.12em;
+      vertical-align: baseline;
+      animation: cursor-blink 1.1s step-end infinite;
+      animation-delay: 580ms;
+    }
+  }
 
   .field--summary .field__value {
     font-family: var(--font-body);
@@ -214,6 +262,16 @@ import { site } from "../data/site";
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-1);
+  }
+
+  /* Collapse to single column on tablet and below */
+  @media (max-width: 768px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+    }
+    .hero__aside {
+      display: none;
+    }
   }
 
   /* On narrow screens, stack labels above values for readability */

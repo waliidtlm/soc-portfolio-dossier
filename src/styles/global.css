@@ -178,6 +178,8 @@ a:hover {
   text-transform: uppercase;
   color: var(--text-faded);
   margin-bottom: var(--space-5);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--stamp);
 }
 
 .prose {
@@ -299,12 +301,17 @@ a:hover {
   color: var(--text);
   background: transparent;
   cursor: pointer;
-  transition: border-color var(--motion-flip) var(--ease-flip),
-    color var(--motion-flip) var(--ease-flip);
+  transition: border-color var(--motion-hover) var(--ease-spring),
+    color var(--motion-hover) var(--ease-spring),
+    background var(--motion-hover) var(--ease-spring),
+    transform var(--motion-hover) var(--ease-spring);
 }
 .btn:hover {
   border-color: var(--info);
   color: var(--text);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
 }
 /* The single primary CTA gets the gold (§5.2 rationing). */
 .btn--primary {
@@ -396,6 +403,44 @@ a:hover {
   font-size: var(--fs-xs);
   line-height: 1.6;
   color: var(--text);
+}
+
+/* ====================================================================
+   Keyframes — global so scoped component styles can reference by name.
+   Animates transform + opacity only (GPU-composited, no layout cost).
+==================================================================== */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in-left {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Scroll-driven section reveals — CSS animation-timeline: view().
+   Progressive enhancement: @supports guard so browsers without support
+   simply show content statically. animation-fill-mode: both keeps
+   off-screen elements at their from-state until they enter the viewport. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Eyebrow labels in sections below the fold slide in from left */
+    .section + .section .eyebrow {
+      animation: fade-in-left linear both;
+      animation-timeline: view();
+      animation-range: entry 4% entry 20%;
+    }
+    /* Prose paragraphs in about/contact sections fade up individually */
+    .section + .section .prose p {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 8% entry 28%;
+    }
+  }
 }
 
 /* ====================================================================

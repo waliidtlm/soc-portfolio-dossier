@@ -67,6 +67,7 @@ const links = [
   .nav__list a {
     display: inline-flex;
     align-items: center;
+    position: relative;
     min-height: 2.25rem;
     padding: 0 0.25rem;
     font-family: var(--font-mono);
@@ -75,9 +76,26 @@ const links = [
     text-transform: uppercase;
     color: var(--text-faded);
     text-decoration: none;
+    transition: color 180ms var(--ease-spring);
   }
   .nav__list a:hover {
     color: var(--text);
+  }
+  /* Gold underline sweeps in from left on hover, excluded from résumé button */
+  .nav__list li:not(:last-child) > a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--stamp);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms var(--ease-spring);
+  }
+  .nav__list li:not(:last-child) > a:hover::after {
+    transform: scaleX(1);
   }
   .nav__resume {
     border: 1px solid var(--stamp);

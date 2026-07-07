@@ -40,8 +40,13 @@ const dateStr = date.toISOString().slice(0, 10);
     padding: var(--space-5);
     padding-top: var(--space-6);
     height: 100%;
-    transition: border-color var(--motion-flip) var(--ease-flip),
-      transform var(--motion-flip) var(--ease-flip);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.18);
+    transition:
+      border-color var(--motion-hover) var(--ease-spring),
+      transform var(--motion-hover) var(--ease-spring),
+      box-shadow var(--motion-hover) var(--ease-spring);
   }
   /* folder tab */
   .case__tab {
@@ -57,10 +62,20 @@ const dateStr = date.toISOString().slice(0, 10);
   }
   .case:hover {
     border-color: var(--info);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 8px 24px rgba(0, 0, 0, 0.32);
+  }
+  .case:active {
+    transform: translateY(-1px) scale(0.99);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 2px 8px rgba(0, 0, 0, 0.18);
   }
   @media (prefers-reduced-motion: reduce) {
-    .case:hover {
+    .case:hover,
+    .case:active {
       transform: none;
     }
   }
